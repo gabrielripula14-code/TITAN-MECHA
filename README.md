@@ -1,4 +1,5 @@
 # TITAN MECHA
+
 Mod Fabric para Minecraft Java 26.2. Requer Java 25, Fabric Loader 0.20.1 e Fabric API 0.161.2+26.2.
 
 ## Comandos
@@ -11,11 +12,17 @@ Mod Fabric para Minecraft Java 26.2. Requer Java 25, Fabric Loader 0.20.1 e Fabr
 ## Controles
 WASD: deslocamento. Espaço/Shift: subir e descer. F: canhão. G: míssil. Segurar H: carregar a Tempestade Rubra (até 6 segundos); soltar H: disparar. R: sair.
 
-## Modelo voxel
-O TITAN MECHA tem 100 blocos de altura e é construído com entidades `block_display` individuais. Cada entidade mostra um bloco vanilla em escala explícita `1×1×1`; não há placas gigantes nem texturas esticadas. A paleta usa ardósia, tijolos de ardósia, quartzo, pedra cinzelada, terracota vermelha, vidro vermelho, redstone e lanternas do mar. O modelo tem cabeça, visor, tronco com reator, mochila, ombros, braços, mãos, pernas, pés, canhão e lançadores nos ombros.
+## Modelo visual
+O TITAN MECHA tem 100 blocos de altura e é montado com entidades `block_display` individuais, cada uma usando um bloco vanilla em escala real `1×1×1`. O modelo foi refinado com silhueta humanoide mais legível, pés e canelas em camadas, joelhos articulados, coxas, placas peitorais separadas, reator central, juntas expostas, manoplas, canhão com boca emissora, capacete com visor, lançadores de mísseis e mochila de energia.
 
-A montagem é distribuída em lotes de 48 blocos por tick. As peças são criadas diretamente nas coordenadas finais e associadas por posição, sem depender da busca por tags para descobrir a geometria. Em caso de montagem incompleta, o log informa os índices ausentes e os displays recém-criados são removidos.
+A paleta é inteiramente composta por blocos vanilla: ardósia, pedra-negra, quartzo, basalto, cobre, ferro, vidro vermelho, redstone e lanternas do mar. Não são usadas texturas externas nem cubos gigantes com faces esticadas. A geometria tem limite interno de 1.800 displays para evitar que o detalhamento cresça sem controle.
+
+## Montagem e desempenho
+A montagem é distribuída em lotes de 48 blocos por tick. As peças são criadas diretamente nas coordenadas finais e associadas por posição. Em caso de montagem incompleta, o log informa os índices ausentes e os displays recém-criados são removidos.
+
+A compilação confirma que o código e as referências da API estão corretos; ela não substitui o teste visual dentro do Minecraft. O desempenho real depende da GPU, da distância de renderização, das demais entidades e dos efeitos ativos.
 
 ## Build
-gradle build --no-daemon
+`gradle build --no-daemon`
+
 Saída: `build/libs/`
