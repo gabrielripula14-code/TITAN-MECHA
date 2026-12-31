@@ -61,14 +61,25 @@ public final class MechaCommands {
    .withLevel(level).withPosition(origin)
    .withMaximumPermission(PermissionSet.ALL_PERMISSIONS).withSuppressedOutput();
 
-  for (MechaCommands.Part p : MechaState.PARTS) {
+  for (int i = 0; i < MechaState.PARTS.size(); i++) {
+   MechaCommands.Part part = MechaState.PARTS.get(i);
+   String partTag = tag + "_part_" + i;
    level.getServer().getCommands().performPrefixedCommand(commandSource,
-    "summon minecraft:block_display ~ ~ ~ " + displayNbt(p, tag));
+    "summon minecraft:block_display ~ ~ ~ " + displayNbt(part, tag, partTag));
   }
 
   AABB search = new AABB(origin.x - 80, origin.y - 10, origin.z - 80,
-   origin.x + 80, origin.y + 120, origin.z + 80);
-  List<Entity> pieces = level.getEntities((Entity) null, search, e -> e.entityTags().contains(tag));
+   origin.x + 80, origin.y + 140, origin.z + 80);
+  List<Entity> spawnedPieces = level.getEntities((Entity) null, search, e -> e.entityTags().contains(tag));
+  List<Entity> pieces = new java.util.ArrayList<>(MechaState.PARTS.size());
+  for (int i = 0; i < MechaState.PARTS.size(); i++) {
+   String expectedPartTag = tag + "_part_" + i;
+   Entity match = spawnedPieces.stream()
+    .filter(entity -> entity.entityTags().contains(expectedPartTag))
+    .findFirst().orElse(null);
+   if (match != null) pieces.add(match);
+  }
+
   if (pieces.size() != MechaState.PARTS.size()) {
    for (Entity piece : pieces) piece.discard();
    player.sendSystemMessage(Component.literal("Falha ao montar o mecha: " + pieces.size()
@@ -92,12 +103,12 @@ public final class MechaCommands {
   return 1;
  }
 
- private static String displayNbt(MechaCommands.Part p, String tag) {
+ private static String displayNbt(MechaCommands.Part p, String tag, String partTag) {
   return "{block_state:{Name:\"" + p.block() + "\"},transformation:{translation:["
    + f(-p.width()/2.0) + "," + f(-p.height()/2.0) + "," + f(-p.depth()/2.0)
    + "],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:["
    + f(p.width()) + "," + f(p.height()) + "," + f(p.depth())
-   + "],right_rotation:[0.0f,0.0f,0.0f,1.0f]},Tags:[\"" + tag + "\"]}";
+   + "],right_rotation:[0.0f,0.0f,0.0f,1.0f]},Tags:[\"" + tag + "\",\"" + partTag + "\"]}";
  }
  private static String f(double v) { return String.format(Locale.ROOT, "%.3ff", v); }
 
