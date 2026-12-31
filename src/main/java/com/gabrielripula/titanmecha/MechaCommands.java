@@ -17,6 +17,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -175,10 +178,11 @@ public final class MechaCommands {
         MechaState s = ACTIVE.get(player.getUUID());
         if (s == null) return notPiloting(player);
         Vec3 start = player.getEyePosition();
-        Vec3 impact = start.add(player.getLookAngle().scale(28));
-        drawBeam(s.level, start, impact, RED, 30);
-        applyImpact(s.level, player, impact, 4.5, 38, 1.8);
+        Vec3 impact = resolveAimImpact(s.level, player, 28.0, 1.0);
+        drawBeam(s.level, start, impact, RED, Math.max(1, (int)Math.ceil(start.distanceTo(impact))));
+        int damaged = applyImpact(s.level, player, impact, 4.5, 38, 1.8);
         s.level.sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 8, 1, 1, 1, 0.08);
+        player.sendSystemMessage(Component.literal("CANHÃO: " + damaged + " alvo(s) atingido(s)."));
         return 1;
     }
 
@@ -186,11 +190,12 @@ public final class MechaCommands {
         MechaState s = ACTIVE.get(player.getUUID());
         if (s == null) return notPiloting(player);
         Vec3 start = player.getEyePosition();
-        Vec3 impact = start.add(player.getLookAngle().scale(44));
-        drawBeam(s.level, start, impact, HOT_RED, 44);
-        applyImpact(s.level, player, impact, 7, 64, 3.5);
+        Vec3 impact = resolveAimImpact(s.level, player, 44.0, 1.25);
+        drawBeam(s.level, start, impact, HOT_RED, Math.max(1, (int)Math.ceil(start.distanceTo(impact))));
+        int damaged = applyImpact(s.level, player, impact, 7.0, 64, 3.5);
         destroyTerrain(s.level, player, impact, 3);
         s.level.sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 28, 2, 2, 2, 0.16);
+        player.sendSystemMessage(Component.literal("MÍSSIL: " + damaged + " alvo(s) atingido(s)."));
         return 1;
     }
 
@@ -213,16 +218,15 @@ public final class MechaCommands {
         float damage = (float)(85 + 515 * charge);
         double radius = 15 + 5 * charge;
         double knockback = 5.5 + 5 * charge;
-        Vec3 look = player.getLookAngle();
-        Vec3 center = s.center().add(look.x * 20, 0, look.z * 20);
+        Vec3 center = resolveAimImpact(s.level, player, 22.0, 1.5);
         drawRedStorm(s.level, center, charge);
-        applyImpact(s.level, player, center, radius, damage, knockback);
+        int damaged = applyImpact(s.level, player, center, radius, damage, knockback);
         destroyTerrain(s.level, player, center, 7 + (int)Math.round(3 * charge));
         s.level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y + 1, center.z,
             45 + (int)(95 * charge), 4.5 + charge * 3, 1.5 + charge,
             4.5 + charge * 3, 0.2 + charge * 0.25);
         player.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
-            "TEMPESTADE RUBRA: carga %.0f%% | dano %.0f.", charge * 100, damage)));
+            "TEMPESTADE RUBRA: carga %.0f%% | dano %.0f | alvos atingidos: %d.", charge * 100, damage, damaged)));
         return 1;
     }
 
@@ -262,19 +266,72 @@ public final class MechaCommands {
         }
     }
 
-    private static void applyImpact(ServerLevel level, ServerPlayer owner, Vec3 center,
-                                    double radius, float damage, double knockback) {
+    /**
+     * Stops the attack at the first block or living target along the player's
+     * actual view ray. The old implementation always exploded at a fixed
+     * distance (28/44 blocks), so ordinary nearby targets were outside the
+     * damage radius even though the beam appeared to pass through them.
+     */
+    private static Vec3 resolveAimImpact(ServerLevel level, ServerPlayer owner,
+                                         double range, double beamRadius) {
+        Vec3 start = owner.getEyePosition();
+        Vec3 direction = owner.getLookAngle().normalize();
+        Vec3 end = start.add(direction.scale(range));
+
+        BlockHitResult blockHit = level.clip(new ClipContext(
+            start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            end = blockHit.getLocation();
+        }
+
+        AABB search = new AABB(
+            Math.min(start.x, end.x), Math.min(start.y, end.y), Math.min(start.z, end.z),
+            Math.max(start.x, end.x), Math.max(start.y, end.y), Math.max(start.z, end.z)
+        ).inflate(beamRadius + 1.0);
+
+        Vec3 segment = end.subtract(start);
+        double segmentLengthSq = segment.lengthSqr();
+        double nearestT = Double.POSITIVE_INFINITY;
+        Vec3 nearestPoint = null;
+
+        for (Entity entity : level.getEntities(owner, search,
+                candidate -> candidate instanceof LivingEntity living && living.isAlive())) {
+            LivingEntity target = (LivingEntity)entity;
+            Vec3 targetCenter = target.position().add(0, target.getBbHeight() * 0.5, 0);
+            double t = segmentLengthSq < 1.0E-8 ? 0.0
+                : targetCenter.subtract(start).dot(segment) / segmentLengthSq;
+            if (t < 0.0 || t > 1.0 || t >= nearestT) continue;
+
+            Vec3 closest = start.add(segment.scale(t));
+            double collisionRadius = beamRadius + Math.max(0.35, target.getBbWidth() * 0.5);
+            if (targetCenter.distanceToSqr(closest) <= collisionRadius * collisionRadius) {
+                nearestT = t;
+                nearestPoint = closest;
+            }
+        }
+        return nearestPoint != null ? nearestPoint : end;
+    }
+
+    private static int applyImpact(ServerLevel level, ServerPlayer owner, Vec3 center,
+                                   double radius, float damage, double knockback) {
         AABB area = AABB.ofSize(center, radius * 2, radius * 2, radius * 2);
         DamageSource source = level.damageSources().playerAttack(owner);
-        for (Entity e : level.getEntities(owner, area, entity -> entity instanceof LivingEntity)) {
-            LivingEntity target = (LivingEntity)e;
-            Vec3 away = target.position().subtract(center);
+        int damaged = 0;
+        for (Entity entity : level.getEntities(owner, area,
+                candidate -> candidate instanceof LivingEntity living && living.isAlive())) {
+            LivingEntity target = (LivingEntity)entity;
+            Vec3 away = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(center);
             double distance = away.length();
             if (distance > radius) continue;
-            target.hurtServer(level, source, damage);
-            Vec3 push = distance < 0.001 ? new Vec3(0, 1, 0) : away.normalize();
-            target.setDeltaMovement(target.getDeltaMovement().add(push.scale(knockback)));
+
+            // Count only confirmed server-side damage applications.
+            if (target.hurtServer(level, source, damage)) {
+                damaged++;
+                Vec3 push = distance < 0.001 ? new Vec3(0, 1, 0) : away.normalize();
+                target.setDeltaMovement(target.getDeltaMovement().add(push.scale(knockback)));
+            }
         }
+        return damaged;
     }
 
     private static void destroyTerrain(ServerLevel level, ServerPlayer player, Vec3 center, int radius) {
