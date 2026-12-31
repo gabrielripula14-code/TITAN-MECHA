@@ -59,14 +59,23 @@ public final class MechaCommands {
   String tag = tagFor(player);
   CommandSourceStack commandSource = level.getServer().createCommandSourceStack()
    .withLevel(level).withPosition(origin)
-   .withMaximumPermission(PermissionSet.ALL_PERMISSIONS).withSuppressedOutput();
+   .withMaximumPermission(PermissionSet.ALL_PERMISSIONS);
 
+  int commandSuccesses = 0;
   for (int i = 0; i < MechaState.PARTS.size(); i++) {
    MechaCommands.Part part = MechaState.PARTS.get(i);
    String partTag = tag + "_part_" + i;
-   level.getServer().getCommands().performPrefixedCommand(commandSource,
-    "summon minecraft:block_display ~ ~ ~ " + displayNbt(part, tag, partTag));
+   String summonCommand = "summon minecraft:block_display ~ ~ ~ " + displayNbt(part, tag, partTag);
+   try {
+    int result = level.getServer().getCommands().performPrefixedCommand(commandSource, summonCommand);
+    if (result > 0) commandSuccesses++;
+    else TitanMecha.LOGGER.error("TITAN MECHA: summon command returned {} for module {}: {}", result, i, summonCommand);
+   } catch (Exception exception) {
+    TitanMecha.LOGGER.error("TITAN MECHA: failed to create module " + i + " (" + part.block() + ")", exception);
+   }
   }
+  TitanMecha.LOGGER.info("TITAN MECHA: {} of {} summon commands reported success.",
+   commandSuccesses, MechaState.PARTS.size());
 
   AABB search = new AABB(origin.x - 80, origin.y - 10, origin.z - 80,
    origin.x + 80, origin.y + 140, origin.z + 80);
