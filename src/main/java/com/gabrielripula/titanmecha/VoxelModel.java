@@ -39,8 +39,8 @@ final class VoxelModel {
         model.buildHeadAndEquipment();
         model.connectAllParts();
         List<Voxel> result = List.copyOf(model.cells.values());
-        if (result.size() > 2600) {
-            throw new IllegalStateException("Connected voxel model exceeds its 2600-display budget: " + result.size());
+        if (result.size() > 3800) {
+            throw new IllegalStateException("Armored voxel model exceeds its 3800-display budget: " + result.size());
         }
         return result;
     }
@@ -59,6 +59,8 @@ final class VoxelModel {
             line(cx - 5, 0, -5, cx - 5, 0, 7, DARK);
             line(cx + 5, 0, -5, cx + 5, 0, 7, DARK);
             line(cx - 5, 0, 7, cx + 5, 0, 7, DARK);
+            // Filled boot core: keeps the foot from reading as a hollow frame.
+            fillBox(cx - 1, cx + 1, 1, 3, -2, 4, DARK);
             plateZ(cx - 3, cx + 3, 2, 3, 8, ARMOR);
             line(cx - 3, 2, 9, cx + 3, 2, 9, ACCENT);
             line(cx - 4, 2, -5, cx - 4, 5, 6, METAL);
@@ -67,6 +69,8 @@ final class VoxelModel {
 
             // Ankle, shin front plate and rear support.
             plateZ(cx - 1, cx + 1, 8, 10, 4, JOINT);
+            // Dense shin core with a front armor face.
+            fillBox(cx - 1, cx + 1, 12, 23, 1, 2, JOINT);
             plateZ(cx, cx, 12, 20, 4, ARMOR);
             plateZ(cx, cx, 14, 19, 6, LIGHT);
             plateZ(cx, cx, 13, 20, -3, DARK);
@@ -77,6 +81,7 @@ final class VoxelModel {
             line(cx + 1, 9, -4, cx + 1, 21, -4, METAL);
 
             // Knee guard, pivot and side pins.
+            fillBox(cx - 2, cx + 2, 25, 27, 1, 2, DARK);
             plateZ(cx - 1, cx + 1, 25, 26, 4, DARK);
             line(cx - 2, 27, 4, cx + 2, 27, 4, LIGHT);
             block(cx, 27, 6, GLOW);
@@ -84,6 +89,8 @@ final class VoxelModel {
             line(cx + 3, 25, 3, cx + 3, 29, 3, METAL);
 
             // Thigh armor with a narrow inset and hydraulic rods.
+            // Thigh core gives the upper leg a solid rectangular profile.
+            fillBox(cx - 1, cx + 1, 32, 42, 1, 2, ARMOR);
             plateZ(cx, cx, 32, 42, 3, ARMOR);
             plateZ(cx, cx, 35, 40, 5, LIGHT);
             plateZ(cx, cx, 33, 42, -3, DARK);
@@ -106,6 +113,8 @@ final class VoxelModel {
         line(-5, 48, -4, -5, 52, -4, METAL);
         line(5, 48, -4, 5, 52, -4, METAL);
         line(-4, 52, 4, 4, 52, 4, LIGHT);
+        // Central hip mass physically overlaps both thigh assemblies.
+        fillBox(-6, 6, 48, 50, 1, 2, DARK);
     }
 
     private void buildTorso() {
@@ -151,6 +160,13 @@ final class VoxelModel {
         }
         line(-4, 56, -8, 4, 56, -8, METAL);
         line(-4, 75, -8, 4, 75, -8, METAL);
+
+        // Two armored side columns add chest depth while leaving the cockpit open.
+        fillBox(-7, -6, 56, 73, -2, 0, ARMOR);
+        fillBox(6, 7, 56, 73, -2, 0, ARMOR);
+        // Upper and lower cross-sections close the chest frame around the pilot.
+        fillBox(-3, 3, 56, 58, -2, 1, DARK);
+        fillBox(-3, 3, 74, 76, -2, 1, DARK);
     }
 
     private void buildArms() {
@@ -160,11 +176,14 @@ final class VoxelModel {
 
             // Shoulder caps with an upper ridge and red ID stripe.
             plateZ(shoulder - 1, shoulder + 1, 76, 80, 2, DARK);
+            fillBox(shoulder - 2, shoulder + 2, 77, 79, 0, 1, DARK);
             plateZ(shoulder, shoulder, 78, 79, 5, ARMOR);
             line(shoulder - 3, 75, 6, shoulder + 3, 75, 6, ACCENT);
             line(shoulder - 3, 81, -3, shoulder + 3, 81, -3, METAL);
 
             // Upper arms: front and rear panels plus paired actuators.
+            // Upper-arm core fills the gap between front and rear armor.
+            fillBox(arm - 1, arm + 1, 64, 71, 1, 2, JOINT);
             plateZ(arm, arm, 64, 72, 3, JOINT);
             plateZ(arm, arm, 66, 70, 5, LIGHT);
             plateZ(arm, arm, 64, 72, -3, DARK);
@@ -178,6 +197,8 @@ final class VoxelModel {
             plateZ(arm - 2, arm + 2, 58, 60, 3, DARK);
             line(arm - 2, 59, 5, arm + 2, 59, 5, DETAIL);
             block(arm, 59, 6, GLOW);
+            // Forearm core creates a continuous armored gauntlet.
+            fillBox(arm - 1, arm + 1, 45, 53, 1, 2, ARMOR);
             plateZ(arm, arm, 45, 55, 3, ARMOR);
             plateZ(arm, arm, 47, 53, 5, LIGHT);
             plateZ(arm, arm, 45, 55, -3, DARK);
@@ -187,6 +208,7 @@ final class VoxelModel {
 
             // Wrist collar, palm and three finger rails.
             plateZ(arm - 1, arm + 1, 41, 43, 3, DARK);
+            fillBox(arm - 1, arm + 1, 36, 39, 1, 2, JOINT);
             plateZ(arm, arm, 36, 40, 3, JOINT);
             line(arm - 1, 33, 5, arm - 1, 36, 5, METAL);
             line(arm, 33, 5, arm, 36, 5, METAL);
@@ -224,6 +246,8 @@ final class VoxelModel {
         line(4, 88, 0, 4, 94, 0, TRIM);
         line(-2, 97, 1, 2, 97, 1, LIGHT);
         line(0, 98, 1, 0, 99, 1, ACCENT);
+        // Compact helmet core: the head reads as armor, not four floating rails.
+        fillBox(-2, 2, 87, 94, 0, 1, DARK);
 
         // Shoulder missile pods and three visible launch tubes per side.
         for (int side : new int[] {-1, 1}) {
@@ -367,6 +391,16 @@ final class VoxelModel {
         Cell cell = new Cell(x, y, z);
         cells.putIfAbsent(cell, new Voxel(x, y, z, JOINT));
         assembly.add(cell);
+    }
+
+    private void fillBox(int x1, int x2, int y1, int y2, int z1, int z2, String block) {
+        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
+                for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+                    block(x, y, z, block);
+                }
+            }
+        }
     }
 
     private void plateZ(int x1, int x2, int y1, int y2, int z, String block) {
