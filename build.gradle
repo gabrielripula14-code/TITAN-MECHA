@@ -36,8 +36,15 @@ tasks.register('verifyVoxelModel', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.gabrielripula.titanmecha.VoxelModelDiagnostics'
 }
+tasks.register('verifyAttackGeometry', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.gabrielripula.titanmecha.AttackGeometryDiagnostics'
+}
+
 tasks.named('build') {
     dependsOn tasks.named('verifyVoxelModel')
+    dependsOn tasks.named('verifyAttackGeometry')
 }
 
 
