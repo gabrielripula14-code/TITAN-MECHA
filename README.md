@@ -12,7 +12,7 @@ Mod Fabric para Minecraft Java 26.2. Requer Java 25, Fabric Loader 0.20.1 e Fabr
 ## Controles
 WASD: deslocamento. Espaço/Shift: subir e descer. F: canhão. G: míssil. Segurar H: carregar a Tempestade Rubra (até 6 segundos); soltar H: disparar. R: sair.
 
-## Modelo visual (prévia 0.2.0-alpha.2)
+## Modelo visual (prévia 0.2.0-alpha.3)
 O TITAN MECHA tem 100 blocos de altura e é montado com entidades `block_display` individuais, cada uma usando um bloco vanilla em escala real `1×1×1`. O modelo foi refinado com silhueta humanoide mais legível, pés e canelas em camadas, joelhos articulados, coxas, placas peitorais separadas, reator central, juntas expostas, manoplas, canhão com boca emissora, capacete com visor, lançadores de mísseis e mochila de energia.
 
 A geometria conecta automaticamente todos os componentes por faces (sem blocos apenas encostados pelas quinas). O teto interno foi ajustado para 2.600 displays; a contagem e a conectividade são verificadas na compilação. A paleta é inteiramente composta por blocos vanilla: ardósia, pedra-negra, quartzo, basalto, cobre, ferro, vidro vermelho, redstone e lanternas do mar. Não são usadas texturas externas nem cubos gigantes com faces esticadas. A geometria tem limite interno de 1.800 displays para evitar que o detalhamento cresça sem controle.
