@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Detailed humanoid voxel mech built from full-size vanilla block displays.
- * Layered panels, narrow structural rails and exposed joints provide depth
- * without creating thousands of redundant display entities.
+ * Humanoid 100-block mech assembled from full-size vanilla block displays.
+ * Armor is represented by separated plates, edge rails and exposed joints
+ * to retain depth and a readable silhouette without a huge entity count.
  */
 final class VoxelModel {
     static final String DARK = "minecraft:polished_blackstone_bricks";
@@ -33,7 +33,6 @@ final class VoxelModel {
         model.buildTorso();
         model.buildArms();
         model.buildHeadAndEquipment();
-
         List<Voxel> result = List.copyOf(model.cells.values());
         if (result.size() > 1800) {
             throw new IllegalStateException("Voxel model exceeds its 1800-display budget: " + result.size());
@@ -45,98 +44,100 @@ final class VoxelModel {
         for (int side : new int[] {-1, 1}) {
             int cx = side * 7;
 
-            // Feet: recognizable boots with toe plates, heel rails and side guards.
+            // Feet: perimeter, toe armor, instep and side struts.
             line(cx - 5, 1, -5, cx + 5, 1, -5, DARK);
             line(cx - 5, 1, -5, cx - 5, 1, 7, DARK);
             line(cx + 5, 1, -5, cx + 5, 1, 7, DARK);
             line(cx - 5, 1, 7, cx + 5, 1, 7, DARK);
-            plateZ(cx - 3, cx + 3, 2, 4, 8, ARMOR);
+            plateZ(cx - 3, cx + 3, 2, 3, 8, ARMOR);
             line(cx - 3, 2, 9, cx + 3, 2, 9, ACCENT);
             line(cx - 4, 2, -5, cx - 4, 5, 6, METAL);
             line(cx + 4, 2, -5, cx + 4, 5, 6, METAL);
             line(cx - 3, 5, 5, cx + 3, 5, 5, LIGHT);
 
-            // Ankle collar and tapered shin armor.
-            plateZ(cx - 2, cx + 2, 8, 11, 4, JOINT);
-            plateZ(cx - 2, cx + 2, 12, 22, 4, ARMOR);
-            plateZ(cx - 1, cx + 1, 14, 20, 6, LIGHT);
-            plateZ(cx - 1, cx + 1, 13, 21, -3, DARK);
-            line(cx - 3, 11, 3, cx - 3, 23, 3, TRIM);
-            line(cx + 3, 11, 3, cx + 3, 23, 3, TRIM);
-            line(cx, 13, 7, cx, 22, 7, ACCENT);
-            line(cx - 2, 9, -4, cx - 2, 22, -4, METAL);
-            line(cx + 2, 9, -4, cx + 2, 22, -4, METAL);
+            // Ankle, shin front plate and rear support.
+            plateZ(cx - 1, cx + 1, 8, 10, 4, JOINT);
+            plateZ(cx - 1, cx + 1, 12, 20, 4, ARMOR);
+            plateZ(cx, cx, 14, 19, 6, LIGHT);
+            plateZ(cx, cx, 13, 20, -3, DARK);
+            line(cx - 2, 10, 3, cx - 2, 22, 3, TRIM);
+            line(cx + 2, 10, 3, cx + 2, 22, 3, TRIM);
+            line(cx, 12, 7, cx, 22, 7, ACCENT);
+            line(cx - 1, 9, -4, cx - 1, 21, -4, METAL);
+            line(cx + 1, 9, -4, cx + 1, 21, -4, METAL);
 
-            // Knee joint and front guard.
-            plateZ(cx - 3, cx + 3, 25, 28, 4, DARK);
-            plateZ(cx - 2, cx + 2, 26, 27, 6, LIGHT);
-            block(cx, 27, 7, GLOW);
-            line(cx - 4, 25, 3, cx - 4, 29, 3, METAL);
-            line(cx + 4, 25, 3, cx + 4, 29, 3, METAL);
+            // Knee guard, pivot and side pins.
+            plateZ(cx - 2, cx + 2, 25, 26, 4, DARK);
+            line(cx - 2, 27, 4, cx + 2, 27, 4, LIGHT);
+            block(cx, 27, 6, GLOW);
+            line(cx - 3, 25, 3, cx - 3, 29, 3, METAL);
+            line(cx + 3, 25, 3, cx + 3, 29, 3, METAL);
 
-            // Thigh shell, inset plate and piston rails.
-            plateZ(cx - 2, cx + 2, 32, 43, 3, ARMOR);
-            plateZ(cx - 1, cx + 1, 35, 41, 5, LIGHT);
-            plateZ(cx - 1, cx + 1, 33, 42, -3, DARK);
-            line(cx - 3, 32, 2, cx - 3, 44, 2, TRIM);
-            line(cx + 3, 32, 2, cx + 3, 44, 2, TRIM);
-            line(cx, 34, 7, cx, 42, 7, ACCENT);
-            line(cx - 2, 32, -4, cx - 2, 43, -4, METAL);
-            line(cx + 2, 32, -4, cx + 2, 43, -4, METAL);
+            // Thigh armor with a narrow inset and hydraulic rods.
+            plateZ(cx - 1, cx + 1, 32, 42, 3, ARMOR);
+            plateZ(cx, cx, 35, 40, 5, LIGHT);
+            plateZ(cx, cx, 33, 42, -3, DARK);
+            line(cx - 2, 32, 2, cx - 2, 43, 2, TRIM);
+            line(cx + 2, 32, 2, cx + 2, 43, 2, TRIM);
+            line(cx, 34, 6, cx, 42, 6, ACCENT);
+            line(cx - 1, 32, -4, cx - 1, 42, -4, METAL);
+            line(cx + 1, 32, -4, cx + 1, 42, -4, METAL);
         }
     }
 
     private void buildPelvis() {
-        // Compact hip frame and waist armor connect both legs.
-        plateZ(-6, 6, 46, 51, 3, DARK);
-        plateZ(-4, 4, 48, 50, 5, ARMOR);
-        plateZ(-2, 2, 47, 49, 7, LIGHT);
-        line(-7, 48, 4, -7, 52, 4, TRIM);
-        line(7, 48, 4, 7, 52, 4, TRIM);
-        line(-5, 52, 5, 5, 52, 5, METAL);
-        line(-4, 47, 8, 4, 47, 8, ACCENT);
-        line(-5, 49, -4, -5, 52, -4, DARK);
-        line(5, 49, -4, 5, 52, -4, DARK);
+        // Waist ring and hip guards, kept open between the two leg assemblies.
+        line(-7, 47, 3, 7, 47, 3, DARK);
+        line(-7, 51, 3, 7, 51, 3, DARK);
+        line(-7, 47, 3, -7, 51, 3, TRIM);
+        line(7, 47, 3, 7, 51, 3, TRIM);
+        plateZ(-3, 3, 48, 50, 5, ARMOR);
+        line(-3, 47, 7, 3, 47, 7, ACCENT);
+        line(-5, 48, -4, -5, 52, -4, METAL);
+        line(5, 48, -4, 5, 52, -4, METAL);
+        line(-4, 52, 4, 4, 52, 4, LIGHT);
     }
 
     private void buildTorso() {
-        // Narrow central frame with distinct front, rear and side surfaces.
-        plateZ(-5, 5, 54, 76, -5, DARK);
-        plateZ(-8, -6, 57, 74, 1, TRIM);
-        plateZ(6, 8, 57, 74, 1, TRIM);
-        plateZ(-7, 7, 74, 77, 3, METAL);
-        plateZ(-6, 6, 54, 57, 3, ARMOR);
-        plateZ(-5, 5, 57, 73, -7, JOINT);
+        // Open structural frame: side rails, rear ribs and top/bottom crossbars.
+        line(-7, 56, -5, -7, 75, -5, DARK);
+        line(7, 56, -5, 7, 75, -5, DARK);
+        line(-7, 56, -5, 7, 56, -5, DARK);
+        line(-7, 75, -5, 7, 75, -5, DARK);
+        line(0, 56, -6, 0, 75, -6, JOINT);
+        line(-8, 58, 1, -8, 73, 1, TRIM);
+        line(8, 58, 1, 8, 73, 1, TRIM);
 
-        // Separate chest plates and shoulder-facing bevel lines.
-        plateZ(-9, -4, 64, 71, 4, ARMOR);
-        plateZ(4, 9, 64, 71, 4, ARMOR);
-        plateZ(-8, -5, 66, 69, 6, LIGHT);
-        plateZ(5, 8, 66, 69, 6, LIGHT);
-        line(-9, 63, 5, -4, 63, 5, ACCENT);
-        line(4, 63, 5, 9, 63, 5, ACCENT);
-        line(-8, 72, 4, -4, 72, 4, DETAIL);
-        line(4, 72, 4, 8, 72, 4, DETAIL);
+        // Pectoral plates are separated from the central reactor window.
+        plateZ(-9, -5, 65, 70, 4, ARMOR);
+        plateZ(5, 9, 65, 70, 4, ARMOR);
+        plateZ(-8, -6, 67, 69, 6, LIGHT);
+        plateZ(6, 8, 67, 69, 6, LIGHT);
+        line(-9, 64, 5, -5, 64, 5, ACCENT);
+        line(5, 64, 5, 9, 64, 5, ACCENT);
+        line(-8, 72, 3, -5, 72, 3, DETAIL);
+        line(5, 72, 3, 8, 72, 3, DETAIL);
 
-        // Recessed reactor window, luminous core and protective brackets.
-        plateZ(-2, 2, 63, 71, 5, DARK);
-        plateZ(-1, 1, 65, 69, 7, GLASS);
-        plateZ(-1, 1, 66, 68, 8, CORE);
+        // Recessed reactor lens, visible from the front.
+        plateZ(-1, 1, 64, 70, 5, DARK);
+        plateZ(-1, 1, 66, 68, 7, GLASS);
+        block(0, 67, 8, CORE);
         block(0, 67, 9, GLOW);
-        line(-2, 63, 7, -2, 71, 7, DETAIL);
-        line(2, 63, 7, 2, 71, 7, DETAIL);
-        line(-1, 62, 7, 1, 62, 7, METAL);
-        line(-1, 72, 7, 1, 72, 7, METAL);
+        line(-2, 63, 6, -2, 71, 6, DETAIL);
+        line(2, 63, 6, 2, 71, 6, DETAIL);
+        line(-1, 62, 6, 1, 62, 6, METAL);
+        line(-1, 72, 6, 1, 72, 6, METAL);
 
-        // Abdominal armor, side vents and back power conduits.
+        // Segmented abdomen, side vents and shoulder mounting brackets.
         for (int y = 58; y <= 62; y += 2) {
-            line(-3, y, 5, 3, y, 5, TRIM);
+            line(-3, y, 4, 3, y, 4, TRIM);
         }
         for (int side : new int[] {-1, 1}) {
             int x = side * 9;
             line(x, 58, -3, x, 74, -3, DARK);
             line(x, 60, 3, x, 70, 3, ACCENT);
             line(side * 6, 58, -8, side * 6, 73, -8, DETAIL);
+            line(side * 10, 73, 0, side * 10, 78, 0, METAL);
         }
         line(-4, 56, -8, 4, 56, -8, METAL);
         line(-4, 75, -8, 4, 75, -8, METAL);
@@ -147,97 +148,98 @@ final class VoxelModel {
             int shoulder = side * 14;
             int arm = side * 16;
 
-            // Broad shoulder plates, raised top ridge and red warning stripe.
-            plateZ(shoulder - 3, shoulder + 3, 75, 81, 2, DARK);
-            plateZ(shoulder - 2, shoulder + 2, 77, 80, 5, ARMOR);
+            // Shoulder caps with an upper ridge and red ID stripe.
+            plateZ(shoulder - 2, shoulder + 2, 76, 80, 2, DARK);
+            plateZ(shoulder - 1, shoulder + 1, 78, 79, 5, ARMOR);
             line(shoulder - 3, 75, 6, shoulder + 3, 75, 6, ACCENT);
-            line(shoulder - 4, 82, -3, shoulder + 4, 82, -3, METAL);
+            line(shoulder - 3, 81, -3, shoulder + 3, 81, -3, METAL);
 
-            // Upper arm: front armor, rear plate and visible hydraulic rails.
-            plateZ(arm - 2, arm + 2, 63, 73, 3, JOINT);
-            plateZ(arm - 1, arm + 1, 65, 71, 5, LIGHT);
-            plateZ(arm - 1, arm + 1, 64, 72, -3, DARK);
-            line(arm - 3, 62, 2, arm - 3, 73, 2, TRIM);
-            line(arm + 3, 62, 2, arm + 3, 73, 2, TRIM);
-            line(arm, 64, 7, arm, 72, 7, ACCENT);
-            line(arm - 2, 63, -4, arm - 2, 72, -4, METAL);
-            line(arm + 2, 63, -4, arm + 2, 72, -4, METAL);
+            // Upper arms: front and rear panels plus paired actuators.
+            plateZ(arm - 1, arm + 1, 64, 72, 3, JOINT);
+            plateZ(arm, arm, 66, 70, 5, LIGHT);
+            plateZ(arm, arm, 64, 72, -3, DARK);
+            line(arm - 2, 63, 2, arm - 2, 73, 2, TRIM);
+            line(arm + 2, 63, 2, arm + 2, 73, 2, TRIM);
+            line(arm, 64, 6, arm, 72, 6, ACCENT);
+            line(arm - 1, 63, -4, arm - 1, 72, -4, METAL);
+            line(arm + 1, 63, -4, arm + 1, 72, -4, METAL);
 
-            // Elbow joint and armored forearm.
-            plateZ(arm - 3, arm + 3, 57, 61, 3, DARK);
-            line(arm - 2, 59, 6, arm + 2, 59, 6, DETAIL);
-            block(arm, 59, 7, GLOW);
-            plateZ(arm - 2, arm + 2, 44, 55, 3, ARMOR);
-            plateZ(arm - 1, arm + 1, 46, 53, 5, LIGHT);
-            plateZ(arm - 1, arm + 1, 45, 54, -3, DARK);
-            line(arm - 3, 44, 2, arm - 3, 55, 2, TRIM);
-            line(arm + 3, 44, 2, arm + 3, 55, 2, TRIM);
-            line(arm, 45, 7, arm, 54, 7, ACCENT);
+            // Elbow hinge and forearm shell.
+            plateZ(arm - 2, arm + 2, 58, 60, 3, DARK);
+            line(arm - 2, 59, 5, arm + 2, 59, 5, DETAIL);
+            block(arm, 59, 6, GLOW);
+            plateZ(arm - 1, arm + 1, 45, 55, 3, ARMOR);
+            plateZ(arm, arm, 47, 53, 5, LIGHT);
+            plateZ(arm, arm, 45, 55, -3, DARK);
+            line(arm - 2, 44, 2, arm - 2, 55, 2, TRIM);
+            line(arm + 2, 44, 2, arm + 2, 55, 2, TRIM);
+            line(arm, 45, 6, arm, 54, 6, ACCENT);
 
-            // Wrist, palm and finger ridges.
-            plateZ(arm - 2, arm + 2, 41, 43, 3, DARK);
-            plateZ(arm - 2, arm + 2, 35, 40, 3, JOINT);
-            plateZ(arm - 1, arm + 1, 36, 39, 5, ARMOR);
-            line(arm - 2, 33, 5, arm - 2, 36, 5, METAL);
+            // Wrist collar, palm and three finger rails.
+            plateZ(arm - 1, arm + 1, 41, 43, 3, DARK);
+            plateZ(arm - 1, arm + 1, 36, 40, 3, JOINT);
+            line(arm - 1, 33, 5, arm - 1, 36, 5, METAL);
             line(arm, 33, 5, arm, 36, 5, METAL);
-            line(arm + 2, 33, 5, arm + 2, 36, 5, METAL);
+            line(arm + 1, 33, 5, arm + 1, 36, 5, METAL);
             line(arm - 2, 35, 6, arm + 2, 35, 6, LIGHT);
         }
 
-        // Right forearm energy cannon with a stepped barrel and luminous muzzle.
-        plateZ(14, 19, 46, 52, 6, DARK);
-        plateZ(15, 18, 47, 51, 8, METAL);
-        plateZ(16, 17, 48, 50, 10, ARMOR);
-        line(16, 49, 11, 17, 49, 13, CORE);
-        block(16, 49, 14, GLOW);
-        line(14, 45, 6, 19, 45, 6, ACCENT);
-        line(15, 53, 5, 18, 53, 5, DETAIL);
+        // Right-arm cannon: compact receiver, ringed barrel and luminous muzzle.
+        plateZ(14, 17, 47, 51, 6, DARK);
+        plateZ(15, 16, 48, 50, 8, METAL);
+        line(15, 49, 9, 16, 49, 12, CORE);
+        block(16, 49, 13, GLOW);
+        line(14, 46, 6, 17, 46, 6, ACCENT);
+        line(14, 52, 5, 17, 52, 5, DETAIL);
     }
 
     private void buildHeadAndEquipment() {
-        // Neck assembly sits visibly between the chest and helmet.
-        plateZ(-2, 2, 78, 83, -1, JOINT);
-        line(-2, 79, 3, -2, 84, 3, METAL);
-        line(2, 79, 3, 2, 84, 3, METAL);
+        // Narrow neck.
+        line(-2, 78, -1, -2, 84, -1, JOINT);
+        line(2, 78, -1, 2, 84, -1, JOINT);
+        line(-2, 83, 3, 2, 83, 3, METAL);
 
-        // Compact helmet with cheek guards, jaw plate, eyes and a red visor.
-        plateZ(-3, 3, 85, 96, -3, DARK);
-        line(-4, 86, 0, -4, 95, 0, TRIM);
-        line(4, 86, 0, 4, 95, 0, TRIM);
-        plateZ(-3, 3, 87, 91, 3, ARMOR);
+        // Helmet frame, cheek guards, jaw, red visor and crown crest.
+        line(-3, 85, -3, -3, 96, -3, DARK);
+        line(3, 85, -3, 3, 96, -3, DARK);
+        line(-3, 85, -3, 3, 85, -3, DARK);
+        line(-3, 96, -3, 3, 96, -3, DARK);
+        plateZ(-2, 2, 87, 90, 3, ARMOR);
         plateZ(-2, 2, 88, 89, 5, LIGHT);
-        plateZ(-2, 2, 92, 94, 4, DARK);
-        plateZ(-2, 2, 91, 93, 6, GLASS);
-        line(-1, 92, 7, 1, 92, 7, CORE);
-        block(-3, 92, 6, GLOW);
-        block(3, 92, 6, GLOW);
-        plateZ(-2, 2, 85, 86, 4, METAL);
-        line(-3, 96, 2, 3, 96, 2, DETAIL);
-        line(-2, 98, 1, 2, 98, 1, LIGHT);
-        line(0, 98, 2, 0, 99, 2, ACCENT);
+        plateZ(-2, 2, 91, 93, 4, GLASS);
+        line(-1, 92, 6, 1, 92, 6, CORE);
+        block(-3, 92, 5, GLOW);
+        block(3, 92, 5, GLOW);
+        line(-4, 88, 0, -4, 94, 0, TRIM);
+        line(4, 88, 0, 4, 94, 0, TRIM);
+        line(-2, 97, 1, 2, 97, 1, LIGHT);
+        line(0, 98, 1, 0, 99, 1, ACCENT);
 
-        // Shoulder-mounted missile pods, each with three distinct launch tubes.
+        // Shoulder missile pods and three visible launch tubes per side.
         for (int side : new int[] {-1, 1}) {
             int x = side * 15;
-            plateZ(x - 2, x + 2, 83, 87, -2, DARK);
-            plateZ(x - 1, x + 1, 84, 86, 1, ARMOR);
-            line(x - 2, 88, -2, x + 2, 88, -2, TRIM);
+            plateZ(x - 1, x + 1, 84, 87, -2, DARK);
+            line(x - 2, 83, -2, x - 2, 88, -2, TRIM);
+            line(x + 2, 83, -2, x + 2, 88, -2, TRIM);
+            line(x - 1, 88, -2, x + 1, 88, -2, METAL);
             for (int tube = -2; tube <= 2; tube += 2) {
                 line(x + tube, 85, 2, x + tube, 88, 2, METAL);
                 block(x + tube, 89, 3, ACCENT);
             }
         }
 
-        // Backpack, paired exhausts and rear stabilizer fins.
-        plateZ(-3, 3, 61, 72, -10, DARK);
-        plateZ(-2, 2, 63, 70, -12, ARMOR);
-        line(-3, 62, -13, -3, 72, -13, DETAIL);
-        line(3, 62, -13, 3, 72, -13, DETAIL);
-        line(0, 63, -14, 0, 70, -14, ACCENT);
+        // Rear reactor pack, exhaust rails and stabilizer fins.
+        line(-3, 61, -10, -3, 72, -10, DARK);
+        line(3, 61, -10, 3, 72, -10, DARK);
+        line(-3, 61, -10, 3, 61, -10, DARK);
+        line(-3, 72, -10, 3, 72, -10, DARK);
+        line(-2, 63, -12, -2, 70, -12, ARMOR);
+        line(2, 63, -12, 2, 70, -12, ARMOR);
+        line(0, 64, -13, 0, 70, -13, ACCENT);
         for (int side : new int[] {-1, 1}) {
             int x = side * 6;
-            line(x, 62, -11, x, 72, -11, TRIM);
-            line(x, 64, -12, x, 70, -12, METAL);
+            line(x, 62, -10, x, 72, -10, TRIM);
+            line(x, 64, -11, x, 70, -11, METAL);
         }
     }
 
@@ -245,7 +247,7 @@ final class VoxelModel {
         cells.put(new Cell(x, y, z), new Voxel(x, y, z, block));
     }
 
-    /** Interpolates all three axes without overshooting diagonal endpoints. */
+    /** Interpolates all axes without extending diagonal details past their endpoints. */
     private void line(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
         int steps = Math.max(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)), Math.abs(z2 - z1));
         if (steps == 0) {
