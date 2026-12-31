@@ -38,53 +38,53 @@ final class VoxelModel {
         for (int side : new int[]{-1, 1}) {
             int cx = side * 6;
             // Feet: a low sole, toe armor and side rails.
-            plateY(cx - 5, cx + 5, 0, -4, 6, DARK);
-            plateZ(cx - 5, cx + 5, 1, 3, 7, ARMOR);
-            line(cx - 5, 1, 8, cx + 5, 1, 8, ACCENT);
+            plateY(cx - 5, cx + 5, 0, -4, 3, DARK);
+            plateZ(cx - 5, cx + 5, 1, 3, 4, ARMOR);
+            line(cx - 5, 1, 5, cx + 5, 1, 5, ACCENT);
             line(cx - 6, 1, -4, cx - 6, 5, 7, TRIM);
             line(cx + 6, 1, -4, cx + 6, 5, 7, TRIM);
-            line(cx - 4, 4, 8, cx + 4, 4, 8, LIGHT);
+            line(cx - 4, 4, 5, cx + 4, 4, 5, LIGHT);
 
             // Shins: front armor with visible side rails.
-            plateZ(cx - 3, cx + 3, 10, 23, 5, ARMOR);
-            plateZ(cx - 2, cx + 2, 12, 21, 6, LIGHT);
-            line(cx - 4, 8, 4, cx - 4, 25, 4, DARK);
-            line(cx + 4, 8, 4, cx + 4, 25, 4, DARK);
-            line(cx, 11, 7, cx, 23, 7, ACCENT);
+            plateZ(cx - 3, cx + 3, 10, 21, 5, ARMOR);
+            plateZ(cx - 2, cx + 2, 12, 18, 6, LIGHT);
+            line(cx - 4, 8, 4, cx - 4, 23, 4, DARK);
+            line(cx + 4, 8, 4, cx + 4, 23, 4, DARK);
+            line(cx, 11, 7, cx, 21, 7, ACCENT);
 
             // Knee guards and upper thighs.
-            plateZ(cx - 4, cx + 4, 26, 31, 5, TRIM);
+            plateZ(cx - 4, cx + 4, 26, 30, 5, TRIM);
             plateZ(cx - 3, cx + 3, 27, 30, 6, LIGHT);
-            plateZ(cx - 4, cx + 4, 34, 46, 5, DARK);
-            plateZ(cx - 3, cx + 3, 36, 44, 6, ARMOR);
-            line(cx - 5, 34, 3, cx - 5, 47, 3, TRIM);
-            line(cx + 5, 34, 3, cx + 5, 47, 3, TRIM);
-            line(cx, 36, 7, cx, 45, 7, ACCENT);
+            plateZ(cx - 4, cx + 4, 34, 44, 5, DARK);
+            plateZ(cx - 3, cx + 3, 36, 42, 6, ARMOR);
+            line(cx - 5, 34, 3, cx - 5, 45, 3, TRIM);
+            line(cx + 5, 34, 3, cx + 5, 45, 3, TRIM);
+            line(cx, 36, 7, cx, 43, 7, ACCENT);
         }
 
         // Pelvis and waist bridge the two legs.
-        plateZ(-8, 8, 47, 52, 6, DARK);
-        plateZ(-6, 6, 49, 51, 7, LIGHT);
-        line(-9, 48, 5, -9, 53, 5, TRIM);
-        line(9, 48, 5, 9, 53, 5, TRIM);
-        line(-7, 53, 7, 7, 53, 7, ACCENT);
+        plateZ(-8, 8, 48, 51, 6, DARK);
+        line(-7, 51, 7, 7, 51, 7, LIGHT);
+        line(-9, 48, 5, -9, 52, 5, TRIM);
+        line(9, 48, 5, 9, 52, 5, TRIM);
+        line(-7, 52, 7, 7, 52, 7, ACCENT);
     }
 
     private void buildTorso() {
         // Chest armor is split into separate panels around an open cockpit/central reactor.
-        plateZ(-9, -3, 62, 73, 6, DARK);
-        plateZ(3, 9, 62, 73, 6, DARK);
-        plateZ(-8, -4, 65, 71, 7, ARMOR);
-        plateZ(4, 8, 65, 71, 7, ARMOR);
-        plateZ(-5, 5, 55, 60, 6, TRIM);
-        plateZ(-7, 7, 75, 77, 6, METAL);
+        plateZ(-9, -3, 64, 72, 6, DARK);
+        plateZ(3, 9, 64, 72, 6, DARK);
+        plateZ(-8, -4, 66, 70, 7, ARMOR);
+        plateZ(4, 8, 66, 70, 7, ARMOR);
+        plateZ(-5, 5, 56, 59, 6, TRIM);
+        plateZ(-7, 7, 76, 77, 6, METAL);
 
         // Reactor: red glass, redstone and light, all as individual cubes.
-        plateZ(-2, 2, 63, 70, 8, GLASS);
-        plateZ(-1, 1, 64, 69, 9, CORE);
+        plateZ(-2, 2, 64, 69, 8, GLASS);
+        plateZ(-1, 1, 65, 68, 9, CORE);
         block(0, 66, 10, GLOW);
-        line(-3, 63, 8, -3, 71, 8, ACCENT);
-        line(3, 63, 8, 3, 71, 8, ACCENT);
+        line(-3, 64, 8, -3, 70, 8, ACCENT);
+        line(3, 64, 8, 3, 70, 8, ACCENT);
 
         // Frame and side panels give the torso depth without giant slabs.
         line(-10, 55, -5, -10, 77, -5, DARK);
@@ -93,8 +93,8 @@ final class VoxelModel {
         line(11, 56, 0, 11, 76, 0, TRIM);
         line(-9, 57, -7, 9, 57, -7, TRIM);
         line(-9, 76, -7, 9, 76, -7, TRIM);
-        plateX(-11, 59, 74, -3, 2, ARMOR);
-        plateX(11, 59, 74, -3, 2, ARMOR);
+        plateX(-11, 60, 72, -2, 1, ARMOR);
+        plateX(11, 60, 72, -2, 1, ARMOR);
         line(0, 57, -8, 0, 75, -8, ACCENT);
     }
 
@@ -104,29 +104,29 @@ final class VoxelModel {
             int arm = side * 16;
 
             // Shoulder caps.
-            plateZ(shoulder - 5, shoulder + 5, 73, 81, 6, DARK);
-            plateZ(shoulder - 4, shoulder + 4, 76, 79, 7, ARMOR);
-            line(shoulder - 4, 72, 8, shoulder + 4, 72, 8, ACCENT);
+            plateZ(shoulder - 4, shoulder + 4, 74, 79, 6, DARK);
+            plateZ(shoulder - 3, shoulder + 3, 76, 78, 7, ARMOR);
+            line(shoulder - 4, 73, 8, shoulder + 4, 73, 8, ACCENT);
             line(shoulder - 5, 82, -4, shoulder + 5, 82, -4, TRIM);
 
             // Upper arms, elbow hinges and forearm armor.
-            plateZ(arm - 3, arm + 3, 59, 70, 5, DARK);
-            plateZ(arm - 2, arm + 2, 61, 68, 6, LIGHT);
+            plateZ(arm - 3, arm + 3, 60, 68, 5, DARK);
+            plateZ(arm - 1, arm + 1, 62, 66, 6, LIGHT);
             line(arm - 4, 59, 3, arm - 4, 71, 3, TRIM);
             line(arm + 4, 59, 3, arm + 4, 71, 3, TRIM);
 
-            plateZ(arm - 4, arm + 4, 53, 57, 5, TRIM);
+            plateZ(arm - 4, arm + 4, 54, 56, 5, TRIM);
             block(arm, 55, 6, CORE);
 
-            plateZ(arm - 4, arm + 4, 41, 52, 5, ARMOR);
-            plateZ(arm - 3, arm + 3, 43, 50, 6, LIGHT);
+            plateZ(arm - 4, arm + 4, 42, 50, 5, ARMOR);
+            plateZ(arm - 2, arm + 2, 44, 48, 6, LIGHT);
             line(arm - 5, 42, 2, arm - 5, 51, 2, DARK);
             line(arm + 5, 42, 2, arm + 5, 51, 2, DARK);
             line(arm, 42, 7, arm, 51, 7, ACCENT);
 
             // Wrist and closed mechanical fist.
-            plateZ(arm - 3, arm + 3, 36, 40, 4, TRIM);
-            plateZ(arm - 3, arm + 3, 31, 35, 5, DARK);
+            plateZ(arm - 3, arm + 3, 37, 39, 4, TRIM);
+            plateZ(arm - 3, arm + 3, 31, 34, 5, DARK);
             line(arm - 2, 29, 5, arm - 2, 32, 5, METAL);
             line(arm, 29, 5, arm, 32, 5, METAL);
             line(arm + 2, 29, 5, arm + 2, 32, 5, METAL);
@@ -134,11 +134,11 @@ final class VoxelModel {
         }
 
         // Energy cannon on the right forearm: squared receiver and distinct barrel.
-        plateZ(14, 20, 43, 50, 7, TRIM);
-        plateZ(15, 19, 44, 49, 8, METAL);
+        plateZ(14, 20, 44, 49, 7, TRIM);
+        plateZ(15, 19, 45, 48, 8, METAL);
         line(14, 44, 9, 14, 49, 9, DARK);
         line(20, 44, 9, 20, 49, 9, DARK);
-        plateZ(15, 19, 44, 49, 13, ARMOR);
+        plateZ(15, 19, 45, 48, 13, ARMOR);
         line(16, 46, 14, 18, 46, 14, CORE);
         block(17, 46, 15, GLOW);
         line(14, 42, 8, 20, 42, 8, ACCENT);
@@ -148,18 +148,18 @@ final class VoxelModel {
         // Twin shoulder missile launchers, each with three visible tubes.
         for (int side : new int[]{-1, 1}) {
             int x = side * 14;
-            plateZ(x - 4, x + 4, 84, 89, 4, STONE);
-            plateY(x - 4, x + 4, 90, -3, 4, DARK);
+            plateZ(x - 3, x + 3, 84, 88, 4, STONE);
+            plateY(x - 3, x + 3, 89, -3, 3, DARK);
             for (int tube = -3; tube <= 3; tube += 3) {
-                line(x + tube, 86, 5, x + tube, 89, 5, METAL);
-                block(x + tube, 90, 5, ACCENT);
+                line(x + tube, 85, 5, x + tube, 88, 5, METAL);
+                block(x + tube, 89, 5, ACCENT);
             }
         }
 
         // Rear power pack.
-        line(-6, 57, -8, -6, 75, -8, DARK);
-        line(6, 57, -8, 6, 75, -8, DARK);
-        plateZ(-4, 4, 61, 72, -9, ARMOR);
+        line(-6, 58, -8, -6, 70, -8, DARK);
+        line(6, 58, -8, 6, 70, -8, DARK);
+        plateZ(-3, 3, 62, 69, -9, ARMOR);
         line(0, 61, -10, 0, 72, -10, ACCENT);
 
         // Neck and helmet: a clear face, visor and crown.
@@ -168,7 +168,7 @@ final class VoxelModel {
         plateZ(-4, 4, 84, 95, 5, DARK);
         line(-5, 85, 2, -5, 96, 2, TRIM);
         line(5, 85, 2, 5, 96, 2, TRIM);
-        plateZ(-3, 86, 88, 93, 6, ARMOR);
+        plateZ(-3, 3, 88, 92, 6, ARMOR);
         plateZ(-2, 2, 91, 92, 7, GLASS);
         block(-3, 92, 7, GLOW);
         block(3, 92, 7, GLOW);
