@@ -27,3 +27,15 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
+
+
+// Run the pure voxel generator in CI and verify that every displayed block is
+// face-connected to the same assembly. This catches detached/floating pieces.
+tasks.register('verifyVoxelModel', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.gabrielripula.titanmecha.VoxelModelDiagnostics'
+}
+tasks.named('build') {
+    dependsOn tasks.named('verifyVoxelModel')
+}
