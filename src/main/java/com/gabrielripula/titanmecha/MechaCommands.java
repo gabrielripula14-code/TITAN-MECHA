@@ -148,7 +148,7 @@ public final class MechaCommands {
         player.setInvisible(true);
         player.setInvulnerable(true);
         state.placePilot(player);
-        player.sendSystemMessage(Component.literal("TITAN MECHA 0.2.0-alpha.3 ativado. WASD: mover | Espaço/Shift: altitude | F: canhão | G: míssil | H: Tempestade Rubra | R: sair."));
+        player.sendSystemMessage(Component.literal("TITAN MECHA 0.2.0-alpha.4 ativado. WASD: mover | Espaço/Shift: altitude | F: canhão | G: míssil | H: Tempestade Rubra | R: sair."));
         TitanMecha.LOGGER.info("Voxel build complete for {}: {} normal-size blocks.",
             player.getGameProfile().name(), pieces.size());
     }
