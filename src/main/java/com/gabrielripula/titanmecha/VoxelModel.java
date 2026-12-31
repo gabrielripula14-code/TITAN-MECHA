@@ -57,7 +57,7 @@ final class VoxelModel {
 
             // Ankle, shin front plate and rear support.
             plateZ(cx - 1, cx + 1, 8, 10, 4, JOINT);
-            plateZ(cx - 1, cx + 1, 12, 20, 4, ARMOR);
+            plateZ(cx, cx, 12, 20, 4, ARMOR);
             plateZ(cx, cx, 14, 19, 6, LIGHT);
             plateZ(cx, cx, 13, 20, -3, DARK);
             line(cx - 2, 10, 3, cx - 2, 22, 3, TRIM);
@@ -67,14 +67,14 @@ final class VoxelModel {
             line(cx + 1, 9, -4, cx + 1, 21, -4, METAL);
 
             // Knee guard, pivot and side pins.
-            plateZ(cx - 2, cx + 2, 25, 26, 4, DARK);
+            plateZ(cx - 1, cx + 1, 25, 26, 4, DARK);
             line(cx - 2, 27, 4, cx + 2, 27, 4, LIGHT);
             block(cx, 27, 6, GLOW);
             line(cx - 3, 25, 3, cx - 3, 29, 3, METAL);
             line(cx + 3, 25, 3, cx + 3, 29, 3, METAL);
 
             // Thigh armor with a narrow inset and hydraulic rods.
-            plateZ(cx - 1, cx + 1, 32, 42, 3, ARMOR);
+            plateZ(cx, cx, 32, 42, 3, ARMOR);
             plateZ(cx, cx, 35, 40, 5, LIGHT);
             plateZ(cx, cx, 33, 42, -3, DARK);
             line(cx - 2, 32, 2, cx - 2, 43, 2, TRIM);
@@ -109,17 +109,17 @@ final class VoxelModel {
         line(8, 58, 1, 8, 73, 1, TRIM);
 
         // Pectoral plates are separated from the central reactor window.
-        plateZ(-9, -5, 65, 70, 4, ARMOR);
-        plateZ(5, 9, 65, 70, 4, ARMOR);
-        plateZ(-8, -6, 67, 69, 6, LIGHT);
-        plateZ(6, 8, 67, 69, 6, LIGHT);
+        plateZ(-8, -6, 65, 70, 4, ARMOR);
+        plateZ(6, 8, 65, 70, 4, ARMOR);
+        plateZ(-7, -6, 67, 69, 6, LIGHT);
+        plateZ(6, 7, 67, 69, 6, LIGHT);
         line(-9, 64, 5, -5, 64, 5, ACCENT);
         line(5, 64, 5, 9, 64, 5, ACCENT);
         line(-8, 72, 3, -5, 72, 3, DETAIL);
         line(5, 72, 3, 8, 72, 3, DETAIL);
 
         // Recessed reactor lens, visible from the front.
-        plateZ(-1, 1, 64, 70, 5, DARK);
+        plateZ(0, 0, 64, 69, 5, DARK);
         plateZ(-1, 1, 66, 68, 7, GLASS);
         block(0, 67, 8, CORE);
         block(0, 67, 9, GLOW);
@@ -134,9 +134,9 @@ final class VoxelModel {
         }
         for (int side : new int[] {-1, 1}) {
             int x = side * 9;
-            line(x, 58, -3, x, 74, -3, DARK);
-            line(x, 60, 3, x, 70, 3, ACCENT);
-            line(side * 6, 58, -8, side * 6, 73, -8, DETAIL);
+            line(x, 60, -3, x, 72, -3, DARK);
+            line(x, 62, 3, x, 69, 3, ACCENT);
+            line(side * 6, 61, -8, side * 6, 71, -8, DETAIL);
             line(side * 10, 73, 0, side * 10, 78, 0, METAL);
         }
         line(-4, 56, -8, 4, 56, -8, METAL);
@@ -149,13 +149,13 @@ final class VoxelModel {
             int arm = side * 16;
 
             // Shoulder caps with an upper ridge and red ID stripe.
-            plateZ(shoulder - 2, shoulder + 2, 76, 80, 2, DARK);
-            plateZ(shoulder - 1, shoulder + 1, 78, 79, 5, ARMOR);
+            plateZ(shoulder - 1, shoulder + 1, 76, 80, 2, DARK);
+            plateZ(shoulder, shoulder, 78, 79, 5, ARMOR);
             line(shoulder - 3, 75, 6, shoulder + 3, 75, 6, ACCENT);
             line(shoulder - 3, 81, -3, shoulder + 3, 81, -3, METAL);
 
             // Upper arms: front and rear panels plus paired actuators.
-            plateZ(arm - 1, arm + 1, 64, 72, 3, JOINT);
+            plateZ(arm, arm, 64, 72, 3, JOINT);
             plateZ(arm, arm, 66, 70, 5, LIGHT);
             plateZ(arm, arm, 64, 72, -3, DARK);
             line(arm - 2, 63, 2, arm - 2, 73, 2, TRIM);
@@ -168,7 +168,7 @@ final class VoxelModel {
             plateZ(arm - 2, arm + 2, 58, 60, 3, DARK);
             line(arm - 2, 59, 5, arm + 2, 59, 5, DETAIL);
             block(arm, 59, 6, GLOW);
-            plateZ(arm - 1, arm + 1, 45, 55, 3, ARMOR);
+            plateZ(arm, arm, 45, 55, 3, ARMOR);
             plateZ(arm, arm, 47, 53, 5, LIGHT);
             plateZ(arm, arm, 45, 55, -3, DARK);
             line(arm - 2, 44, 2, arm - 2, 55, 2, TRIM);
@@ -177,7 +177,7 @@ final class VoxelModel {
 
             // Wrist collar, palm and three finger rails.
             plateZ(arm - 1, arm + 1, 41, 43, 3, DARK);
-            plateZ(arm - 1, arm + 1, 36, 40, 3, JOINT);
+            plateZ(arm, arm, 36, 40, 3, JOINT);
             line(arm - 1, 33, 5, arm - 1, 36, 5, METAL);
             line(arm, 33, 5, arm, 36, 5, METAL);
             line(arm + 1, 33, 5, arm + 1, 36, 5, METAL);
@@ -206,7 +206,7 @@ final class VoxelModel {
         line(-3, 96, -3, 3, 96, -3, DARK);
         plateZ(-2, 2, 87, 90, 3, ARMOR);
         plateZ(-2, 2, 88, 89, 5, LIGHT);
-        plateZ(-2, 2, 91, 93, 4, GLASS);
+        plateZ(-1, 1, 91, 92, 4, GLASS);
         line(-1, 92, 6, 1, 92, 6, CORE);
         block(-3, 92, 5, GLOW);
         block(3, 92, 5, GLOW);
@@ -218,7 +218,7 @@ final class VoxelModel {
         // Shoulder missile pods and three visible launch tubes per side.
         for (int side : new int[] {-1, 1}) {
             int x = side * 15;
-            plateZ(x - 1, x + 1, 84, 87, -2, DARK);
+            plateZ(x, x, 84, 87, -2, DARK);
             line(x - 2, 83, -2, x - 2, 88, -2, TRIM);
             line(x + 2, 83, -2, x + 2, 88, -2, TRIM);
             line(x - 1, 88, -2, x + 1, 88, -2, METAL);
