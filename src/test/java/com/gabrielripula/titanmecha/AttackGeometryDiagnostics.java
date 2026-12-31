@@ -53,7 +53,7 @@ public final class AttackGeometryDiagnostics {
 
     private static void expandedRayCatchesWideTargetEdge() {
         AABB target = new AABB(0.8, -0.5, 5.0, 1.8, 1.5, 6.0);
-        near(4.0, AttackGeometry.rayBoxDistance(
+        near(4.1, AttackGeometry.rayBoxDistance(
             Vec3.ZERO, new Vec3(0, 0, 1), 28.0, target.inflate(0.9)), 1.0E-8,
             "weapon thickness should catch the target's near edge");
     }
