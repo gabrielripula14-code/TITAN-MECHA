@@ -39,8 +39,8 @@ final class VoxelModel {
         model.buildHeadAndEquipment();
         model.connectAllParts();
         List<Voxel> result = List.copyOf(model.cells.values());
-        if (result.size() > 3800) {
-            throw new IllegalStateException("Armored voxel model exceeds its 3800-display budget: " + result.size());
+        if (result.size() > 6500) {
+            throw new IllegalStateException("Armored voxel model exceeds its 6500-display budget: " + result.size());
         }
         return result;
     }
@@ -67,6 +67,8 @@ final class VoxelModel {
             line(cx + 4, 2, -5, cx + 4, 5, 6, METAL);
             line(cx - 3, 5, 5, cx + 3, 5, 5, LIGHT);
 
+            // Continuous armored leg shell: front, rear and side faces.
+            shellBox(cx - 2, cx + 2, 10, 43, -3, 3, ARMOR);
             // Ankle, shin front plate and rear support.
             plateZ(cx - 1, cx + 1, 8, 10, 4, JOINT);
             // Dense shin core with a front armor face.
@@ -127,8 +129,12 @@ final class VoxelModel {
         line(-8, 58, 1, -8, 73, 1, TRIM);
         line(8, 58, 1, 8, 73, 1, TRIM);
 
+        // Continuous torso shell closes the empty chest and abdomen.
+        // The central cockpit remains hollow inside the shell.
+        shellBox(-7, 7, 56, 75, -5, 5, DARK);
+
         // Pectoral plates are separated from the central reactor window.
-        plateZ(-8, -6, 65, 70, 4, ARMOR);
+        plateZ(-8, -6, 65, 70, 6, ARMOR);
         plateZ(6, 8, 65, 70, 4, ARMOR);
         plateZ(-7, -6, 67, 69, 6, LIGHT);
         plateZ(6, 7, 67, 69, 6, LIGHT);
@@ -175,6 +181,7 @@ final class VoxelModel {
             int arm = side * 16;
 
             // Shoulder caps with an upper ridge and red ID stripe.
+            shellBox(arm - 2, arm + 2, 45, 72, -3, 3, ARMOR);
             plateZ(shoulder - 1, shoulder + 1, 76, 80, 2, DARK);
             fillBox(shoulder - 2, shoulder + 2, 77, 79, 0, 1, DARK);
             plateZ(shoulder, shoulder, 78, 79, 5, ARMOR);
@@ -398,6 +405,23 @@ final class VoxelModel {
             for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
                 for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
                     block(x, y, z, block);
+                }
+            }
+        }
+    }
+
+    /** Adds only the outer faces of a cuboid, creating armor volume without a solid core. */
+    private void shellBox(int x1, int x2, int y1, int y2, int z1, int z2, String block) {
+        int minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+        int minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+        int minZ = Math.min(z1, z2), maxZ = Math.max(z1, z2);
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    if (x == minX || x == maxX || y == minY || y == maxY
+                            || z == minZ || z == maxZ) {
+                        block(x, y, z, block);
+                    }
                 }
             }
         }
