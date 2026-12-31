@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 public final class TitanMechaClient implements ClientModInitializer {
  private static KeyMapping fireKey, missileKey, stormKey, exitKey;
  private static int drivePulse;
+ private static boolean stormWasDown;
  @Override public void onInitializeClient() {
   KeyMapping.Category category=KeyMapping.Category.register(
    Identifier.fromNamespaceAndPath(TitanMecha.MOD_ID,"mecha_controls"));
@@ -31,10 +32,15 @@ public final class TitanMechaClient implements ClientModInitializer {
      int v=(client.options.keyJump.isDown()?1:0)-(client.options.keyShift.isDown()?1:0);
      client.player.connection.sendCommand("titanmecha drive "+f+" "+s+" "+v);
     }
-   } else drivePulse=0;
+   } else { drivePulse=0; stormWasDown=false; }
    while(fireKey.consumeClick()) client.player.connection.sendCommand("titanmecha fire");
    while(missileKey.consumeClick()) client.player.connection.sendCommand("titanmecha missile");
-   while(stormKey.consumeClick()) client.player.connection.sendCommand("titanmecha storm");
+   boolean stormDown = stormKey.isDown();
+   if(stormDown && !stormWasDown)
+    client.player.connection.sendCommand("titanmecha storm_start");
+   if(!stormDown && stormWasDown)
+    client.player.connection.sendCommand("titanmecha storm_release");
+   stormWasDown = stormDown;
    while(exitKey.consumeClick()) client.player.connection.sendCommand("titanmecha exit");
   });
  }
