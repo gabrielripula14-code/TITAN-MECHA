@@ -1,17 +1,20 @@
 {
-  "schemaVersion": 1,
-  "id": "titanmecha",
-  "version": "${version}",
-  "name": "TITAN MECHA",
-  "description": "Mecha militar futurista pilotável para Minecraft.",
-  "authors": ["gabrielripula14-code"],
-  "license": "MIT",
-  "environment": "*",
-  "entrypoints": { "main": ["com.gabrielripula.titanmecha.TitanMecha"] },
-  "depends": {
-    "fabricloader": ">=0.20.1",
-    "minecraft": "26.2",
-    "java": ">=25",
-    "fabric-api": "*"
-  }
+ "schemaVersion": 1,
+ "id": "titanmecha",
+ "version": "${version}",
+ "name": "TITAN MECHA",
+ "description": "Mecha militar futurista colossal, pilotavel e armado para Minecraft Java.",
+ "authors": ["gabrielripula14-code"],
+ "license": "MIT",
+ "environment": "*",
+ "entrypoints": {
+  "main": ["com.gabrielripula.titanmecha.TitanMecha"],
+  "client": ["com.gabrielripula.titanmecha.TitanMechaClient"]
+ },
+ "depends": {
+  "fabricloader": ">=0.20.1",
+  "minecraft": "26.2",
+  "java": ">=25",
+  "fabric-api": "*"
+ }
 }

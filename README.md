@@ -1,26 +1,21 @@
 # TITAN MECHA
+Mod Fabric para Minecraft Java 26.2. Requer Java 25, Fabric Loader e Fabric API.
 
-Projeto de mod para Minecraft Java 26.2 com Fabric.
+## Comandos
+- /titanmecha summon — constrói o mecha e inicia a pilotagem.
+- /titanmecha status — mostra o estado da pilotagem.
+- /titanmecha exit — encerra a pilotagem e recolhe as peças.
+- /titanmecha fire — dispara o canhão de energia.
+- /titanmecha missile — ataque de longo alcance com impacto explosivo.
+- /titanmecha storm — ativa a Tempestade Rubra.
 
-## Estado
+## Controles
+WASD: movimento horizontal. Espaço/Shift: subir/descer. F: canhão. G: míssil. H: Tempestade Rubra. R: sair.
+Os controles personalizados aparecem em Opções > Controles. Em multiplayer, instale o mod no cliente e no servidor.
 
-Protótipo inicial em desenvolvimento. O núcleo do reator e o comando de diagnóstico serão implementados primeiro; entidade colossal pilotável, arsenal e habilidade Tempestade Rubra permanecem no roadmap.
+## Implementação
+O corpo é montado com 25 módulos block_display escalados, com altura visual aproximada de 100 blocos. O piloto fica invisível e sem colisão no cockpit; os módulos acompanham posição e rotação. A Tempestade Rubra gera arcos vermelhos, causa dano e repulsão e remove blocos destrutíveis numa área limitada. O míssil e a Tempestade Rubra têm recarga.
 
-## Requisitos previstos
-
-- Minecraft Java 26.2
-- Java 25
-- Fabric Loader 0.20.1
-- Fabric API 0.161.2+26.2
-- Fabric Loom 1.20-SNAPSHOT
-- Gradle 9.9.4
-
-## Escopo planejado
-
-- Mecha militar futurista com cerca de 100 blocos de altura visual.
-- Invocação por item especial e comando.
-- Pilotagem direta pelo jogador.
-- Canhões, mísseis e outros sistemas de armamento.
-- Habilidade especial Tempestade Rubra.
-
-Consulte `ROADMAP.md` para o estado de implementação.
+## Build
+gradle build --no-daemon
+Saída: build/libs/
