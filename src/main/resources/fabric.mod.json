@@ -3,7 +3,7 @@
  "id": "titanmecha",
  "version": "${version}",
  "name": "TITAN MECHA",
- "description": "Mecha militar futurista colossal, pilotavel e armado para Minecraft Java.",
+ "description": "Mecha humanoide colossal feito de blocos vanilla individuais 1x1x1, pilotavel e armado para Minecraft Java.",
  "authors": ["gabrielripula14-code"],
  "license": "MIT",
  "environment": "*",
