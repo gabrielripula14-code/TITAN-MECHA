@@ -39,3 +39,9 @@ tasks.register('verifyVoxelModel', JavaExec) {
 tasks.named('build') {
     dependsOn tasks.named('verifyVoxelModel')
 }
+
+
+// The diagnostics class is a JavaExec entry point, not a JUnit test class.
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
