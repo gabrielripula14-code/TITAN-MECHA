@@ -67,7 +67,7 @@ public final class MechaCommands {
 
   AABB search = new AABB(origin.x - 80, origin.y - 10, origin.z - 80,
    origin.x + 80, origin.y + 120, origin.z + 80);
-  List<Entity> pieces = level.getEntities(null, search, e -> e.entityTags().contains(tag));
+  List<Entity> pieces = level.getEntities((Entity) null, search, e -> e.entityTags().contains(tag));
   if (pieces.size() != MechaState.PARTS.size()) {
    for (Entity piece : pieces) piece.discard();
    player.sendSystemMessage(Component.literal("Falha ao montar o mecha: " + pieces.size()
@@ -274,4 +274,5 @@ public final class MechaCommands {
  private static String tagFor(ServerPlayer player) {
   return "titanmecha_"+player.getUUID().toString().replace("-", "");
  }
+ static record Part(String block, double x, double y, double z, double width, double height, double depth) {}
 }
