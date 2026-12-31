@@ -363,7 +363,6 @@ public final class MechaCommands {
                     ? new Vec3(0.0, 1.0, 0.0)
                     : away.normalize();
                 target.setDeltaMovement(target.getDeltaMovement().add(push.scale(knockback)));
-                target.hasImpulse = true;
             }
         }
         return damaged;
