@@ -67,9 +67,8 @@ public final class MechaCommands {
    String partTag = tag + "_part_" + i;
    String summonCommand = "summon minecraft:block_display ~ ~ ~ " + displayNbt(part, tag, partTag);
    try {
-    int result = level.getServer().getCommands().performPrefixedCommand(commandSource, summonCommand);
-    if (result > 0) commandSuccesses++;
-    else TitanMecha.LOGGER.error("TITAN MECHA: summon command returned {} for module {}: {}", result, i, summonCommand);
+    level.getServer().getCommands().performPrefixedCommand(commandSource, summonCommand);
+    commandSuccesses++;
    } catch (Exception exception) {
     TitanMecha.LOGGER.error("TITAN MECHA: failed to create module " + i + " (" + part.block() + ")", exception);
    }
