@@ -37,7 +37,8 @@ public final class MechaCommands {
     .then(Commands.literal("exit").executes(ctx -> exit(ctx.getSource().getPlayerOrException())))
     .then(Commands.literal("fire").executes(ctx -> fire(ctx.getSource().getPlayerOrException())))
     .then(Commands.literal("missile").executes(ctx -> missile(ctx.getSource().getPlayerOrException())))
-    .then(Commands.literal("storm").executes(ctx -> storm(ctx.getSource().getPlayerOrException())))
+    .then(Commands.literal("storm_start").executes(ctx -> startStormCharge(ctx.getSource().getPlayerOrException())))
+    .then(Commands.literal("storm_release").executes(ctx -> releaseStorm(ctx.getSource().getPlayerOrException())))
     .then(Commands.literal("status").executes(ctx -> status(ctx.getSource().getPlayerOrException())))
     .then(Commands.literal("drive")
      .then(Commands.argument("forward", DoubleArgumentType.doubleArg(-1.0, 1.0))
@@ -117,9 +118,6 @@ public final class MechaCommands {
   MechaState state = ACTIVE.get(player.getUUID());
   if (state == null) return notPiloting(player);
   ServerLevel level = state.level;
-  long now = level.getGameTime();
-  if (now - state.lastFire < 8) return 0;
-  state.lastFire = now;
   Vec3 start = player.getEyePosition();
   Vec3 impact = start.add(player.getLookAngle().scale(26.0));
   drawBeam(level, start, impact, RED_DUST, 28);
@@ -132,12 +130,6 @@ public final class MechaCommands {
   MechaState state = ACTIVE.get(player.getUUID());
   if (state == null) return notPiloting(player);
   ServerLevel level = state.level;
-  long now = level.getGameTime();
-  if (now - state.lastMissile < 45) {
-   player.sendSystemMessage(Component.literal("Lançador recarregando."));
-   return 0;
-  }
-  state.lastMissile = now;
   Vec3 start = player.getEyePosition();
   Vec3 impact = start.add(player.getLookAngle().scale(42.0));
   drawBeam(level, start, impact, HOT_RED, 42);
@@ -147,25 +139,37 @@ public final class MechaCommands {
   return 1;
  }
 
- private static int storm(ServerPlayer player) {
+ private static int startStormCharge(ServerPlayer player) {
   MechaState state = ACTIVE.get(player.getUUID());
   if (state == null) return notPiloting(player);
+  if (state.stormChargeStartedAt >= 0) return 0;
+  state.stormChargeStartedAt = state.level.getGameTime();
+  player.sendSystemMessage(Component.literal("TEMPESTADE RUBRA: carregando..."));
+  return 1;
+ }
+
+ private static int releaseStorm(ServerPlayer player) {
+  MechaState state = ACTIVE.get(player.getUUID());
+  if (state == null) return notPiloting(player);
+  if (state.stormChargeStartedAt < 0) return 0;
+  long elapsed = Math.max(0L, state.level.getGameTime() - state.stormChargeStartedAt);
+  state.stormChargeStartedAt = -1L;
+  double charge = Math.min(1.0, elapsed / 120.0);
+  float damage = (float)(85.0 + 515.0 * charge);
+  double radius = 15.0 + 5.0 * charge;
+  double knockback = 5.5 + 5.0 * charge;
   ServerLevel level = state.level;
-  long now = level.getGameTime();
-  if (now - state.lastStorm < 400) {
-   player.sendSystemMessage(Component.literal("Tempestade Rubra em recarga."));
-   return 0;
-  }
-  state.lastStorm = now;
   Vec3 forward = player.getLookAngle();
   Vec3 center = new Vec3(state.x, state.y + 1.0, state.z)
    .add(forward.x*20.0, 0.0, forward.z*20.0);
-  drawRedStorm(level, center);
-  applyImpact(level, player, center, 15.0, 85.0F, 5.5);
-  destroyTerrain(level, player, center, 7);
+  drawRedStorm(level, center, charge);
+  applyImpact(level, player, center, radius, damage, knockback);
+  destroyTerrain(level, player, center, 7 + (int)Math.round(3.0 * charge));
   level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y+1, center.z,
-   45, 4.5, 1.5, 4.5, 0.2);
-  player.sendSystemMessage(Component.literal("TEMPESTADE RUBRA: descarga executada."));
+   45 + (int)(95 * charge), 4.5 + charge*3.0, 1.5 + charge,
+   4.5 + charge*3.0, 0.2 + charge*0.25);
+  player.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
+   "TEMPESTADE RUBRA: carga %.0f%% | dano %.0f.", charge*100.0, damage)));
   return 1;
  }
 
@@ -180,16 +184,18 @@ public final class MechaCommands {
   }
  }
 
- private static void drawRedStorm(ServerLevel level, Vec3 center) {
-  for (int arc=0; arc<8; arc++) {
-   double angle = Math.PI*2.0*arc/8.0;
+ private static void drawRedStorm(ServerLevel level, Vec3 center, double charge) {
+  int arcs = 8 + (int)Math.round(charge * 16.0);
+  int height = 32 + (int)Math.round(charge * 28.0);
+  for (int arc=0; arc<arcs; arc++) {
+   double angle = Math.PI*2.0*arc/arcs;
    double baseX = Math.cos(angle)*9.0;
    double baseZ = Math.sin(angle)*9.0;
    for (int step=0; step<=18; step++) {
     double t = step/18.0;
     double jitter = Math.sin(step*2.4+arc)*(1.0+t*2.0);
     double x = center.x+baseX*t+jitter;
-    double y = center.y+32.0*(1.0-t);
+    double y = center.y+height*(1.0-t);
     double z = center.z+baseZ*t-jitter*0.4;
     level.sendParticles(HOT_RED, x, y, z, 5, 0.18, 0.18, 0.18, 0.015);
     if (step%3==0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
