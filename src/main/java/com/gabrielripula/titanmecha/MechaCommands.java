@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,7 +121,7 @@ public final class MechaCommands {
     private static void finishSpawn(SpawnJob job, ServerPlayer player) {
         Map<BlockPos, Entity> byPosition = new HashMap<>();
         for (Entity e : job.level.getEntities((Entity)null, job.area(),
-                entity -> entity.getType() == EntityType.BLOCK_DISPLAY
+                entity -> entity instanceof Display.BlockDisplay
                     && !job.preexisting.contains(entity.getUUID()))) {
             byPosition.putIfAbsent(BlockPos.containing(e.position()), e);
         }
@@ -155,7 +155,7 @@ public final class MechaCommands {
 
     private static void cleanupNewDisplays(SpawnJob job) {
         for (Entity e : job.level.getEntities((Entity)null, job.area(),
-                entity -> entity.getType() == EntityType.BLOCK_DISPLAY
+                entity -> entity instanceof Display.BlockDisplay
                     && !job.preexisting.contains(entity.getUUID()))) e.discard();
     }
 
@@ -357,7 +357,7 @@ public final class MechaCommands {
             this.source = level.getServer().createCommandSourceStack()
                 .withLevel(level).withPosition(new Vec3(bx, by, bz))
                 .withMaximumPermission(PermissionSet.ALL_PERMISSIONS);
-            for (Entity e : level.getEntities((Entity)null, area(), entity -> entity.getType() == EntityType.BLOCK_DISPLAY))
+            for (Entity e : level.getEntities((Entity)null, area(), entity -> entity instanceof Display.BlockDisplay))
                 preexisting.add(e.getUUID());
         }
 
