@@ -54,6 +54,11 @@ final class VoxelModel {
             line(cx - 5, 1, -5, cx - 5, 1, 7, DARK);
             line(cx + 5, 1, -5, cx + 5, 1, 7, DARK);
             line(cx - 5, 1, 7, cx + 5, 1, 7, DARK);
+            // Bottom sole layer: completes the 100-block vertical envelope.
+            line(cx - 5, 0, -5, cx + 5, 0, -5, DARK);
+            line(cx - 5, 0, -5, cx - 5, 0, 7, DARK);
+            line(cx + 5, 0, -5, cx + 5, 0, 7, DARK);
+            line(cx - 5, 0, 7, cx + 5, 0, 7, DARK);
             plateZ(cx - 3, cx + 3, 2, 3, 8, ARMOR);
             line(cx - 3, 2, 9, cx + 3, 2, 9, ACCENT);
             line(cx - 4, 2, -5, cx - 4, 5, 6, METAL);
