@@ -175,27 +175,37 @@ public final class MechaCommands {
     }
 
     private static int fire(ServerPlayer player) {
-        MechaState s = ACTIVE.get(player.getUUID());
-        if (s == null) return notPiloting(player);
+        MechaState state = ACTIVE.get(player.getUUID());
+        if (state == null) return notPiloting(player);
+
         Vec3 start = player.getEyePosition();
-        Vec3 impact = resolveAimImpact(s.level, player, 28.0, 1.0);
-        drawBeam(s.level, start, impact, RED, Math.max(1, (int)Math.ceil(start.distanceTo(impact))));
-        int damaged = applyImpact(s.level, player, impact, 4.5, 38, 1.8);
-        s.level.sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 8, 1, 1, 1, 0.08);
-        player.sendSystemMessage(Component.literal("CANHÃO: " + damaged + " alvo(s) atingido(s)."));
+        AttackImpact hit = resolveAimImpact(state.level, player, 28.0, 0.55);
+        Vec3 impact = hit.position();
+        drawBeam(state.level, start, impact, RED,
+            Math.max(1, (int)Math.ceil(start.distanceTo(impact))));
+        int damaged = applyImpact(state.level, player, impact,
+            hit.directTarget(), 4.5, 38.0F, 1.8);
+        state.level.sendParticles(ParticleTypes.EXPLOSION,
+            impact.x, impact.y, impact.z, 8, 1, 1, 1, 0.08);
+        sendAttackResult(player, "CANHÃO", damaged, hit);
         return 1;
     }
 
     private static int missile(ServerPlayer player) {
-        MechaState s = ACTIVE.get(player.getUUID());
-        if (s == null) return notPiloting(player);
+        MechaState state = ACTIVE.get(player.getUUID());
+        if (state == null) return notPiloting(player);
+
         Vec3 start = player.getEyePosition();
-        Vec3 impact = resolveAimImpact(s.level, player, 44.0, 1.25);
-        drawBeam(s.level, start, impact, HOT_RED, Math.max(1, (int)Math.ceil(start.distanceTo(impact))));
-        int damaged = applyImpact(s.level, player, impact, 7.0, 64, 3.5);
-        destroyTerrain(s.level, player, impact, 3);
-        s.level.sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 28, 2, 2, 2, 0.16);
-        player.sendSystemMessage(Component.literal("MÍSSIL: " + damaged + " alvo(s) atingido(s)."));
+        AttackImpact hit = resolveAimImpact(state.level, player, 44.0, 0.9);
+        Vec3 impact = hit.position();
+        drawBeam(state.level, start, impact, HOT_RED,
+            Math.max(1, (int)Math.ceil(start.distanceTo(impact))));
+        int damaged = applyImpact(state.level, player, impact,
+            hit.directTarget(), 7.0, 64.0F, 3.5);
+        destroyTerrain(state.level, player, impact, 3);
+        state.level.sendParticles(ParticleTypes.EXPLOSION,
+            impact.x, impact.y, impact.z, 28, 2, 2, 2, 0.16);
+        sendAttackResult(player, "MÍSSIL", damaged, hit);
         return 1;
     }
 
@@ -218,15 +228,20 @@ public final class MechaCommands {
         float damage = (float)(85 + 515 * charge);
         double radius = 15 + 5 * charge;
         double knockback = 5.5 + 5 * charge;
-        Vec3 center = resolveAimImpact(s.level, player, 22.0, 1.5);
+        AttackImpact hit = resolveAimImpact(s.level, player, 22.0, 0.9);
+        Vec3 center = hit.position();
         drawRedStorm(s.level, center, charge);
-        int damaged = applyImpact(s.level, player, center, radius, damage, knockback);
+        int damaged = applyImpact(s.level, player, center,
+            hit.directTarget(), radius, damage, knockback);
         destroyTerrain(s.level, player, center, 7 + (int)Math.round(3 * charge));
         s.level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y + 1, center.z,
             45 + (int)(95 * charge), 4.5 + charge * 3, 1.5 + charge,
             4.5 + charge * 3, 0.2 + charge * 0.25);
         player.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
             "TEMPESTADE RUBRA: carga %.0f%% | dano %.0f | alvos atingidos: %d.", charge * 100, damage, damaged)));
+        if (damaged == 0) {
+            player.sendSystemMessage(Component.literal("Nenhum alvo recebeu dano. Verifique se o alvo não está protegido ou invulnerável."));
+        }
         return 1;
     }
 
@@ -266,72 +281,109 @@ public final class MechaCommands {
         }
     }
 
+    private record AttackImpact(Vec3 position, LivingEntity directTarget, boolean hitBlock) {}
+
     /**
-     * Stops the attack at the first block or living target along the player's
-     * actual view ray. The old implementation always exploded at a fixed
-     * distance (28/44 blocks), so ordinary nearby targets were outside the
-     * damage radius even though the beam appeared to pass through them.
+     * Finds the first living entity intersected by the actual firing segment.
+     * Every entity's real bounding box is expanded by the weapon thickness and
+     * tested against the ray. A block hit shortens the segment, so mobs behind
+     * walls are not selected.
      */
-    private static Vec3 resolveAimImpact(ServerLevel level, ServerPlayer owner,
-                                         double range, double beamRadius) {
+    private static AttackImpact resolveAimImpact(ServerLevel level, ServerPlayer owner,
+                                                  double range, double beamRadius) {
         Vec3 start = owner.getEyePosition();
         Vec3 direction = owner.getLookAngle().normalize();
-        Vec3 end = start.add(direction.scale(range));
+        Vec3 rangeEnd = start.add(direction.scale(range));
 
         BlockHitResult blockHit = level.clip(new ClipContext(
-            start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            end = blockHit.getLocation();
-        }
+            start, rangeEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
+        boolean hitBlock = blockHit.getType() == HitResult.Type.BLOCK;
+        double maxDistance = hitBlock ? start.distanceTo(blockHit.getLocation()) : range;
 
+        Vec3 segmentEnd = start.add(direction.scale(maxDistance));
         AABB search = new AABB(
-            Math.min(start.x, end.x), Math.min(start.y, end.y), Math.min(start.z, end.z),
-            Math.max(start.x, end.x), Math.max(start.y, end.y), Math.max(start.z, end.z)
+            Math.min(start.x, segmentEnd.x), Math.min(start.y, segmentEnd.y), Math.min(start.z, segmentEnd.z),
+            Math.max(start.x, segmentEnd.x), Math.max(start.y, segmentEnd.y), Math.max(start.z, segmentEnd.z)
         ).inflate(beamRadius + 1.0);
 
-        Vec3 segment = end.subtract(start);
-        double segmentLengthSq = segment.lengthSqr();
-        double nearestT = Double.POSITIVE_INFINITY;
-        Vec3 nearestPoint = null;
-
+        LivingEntity firstTarget = null;
+        double firstDistance = Double.POSITIVE_INFINITY;
         for (Entity entity : level.getEntities(owner, search,
-                candidate -> candidate instanceof LivingEntity living && living.isAlive())) {
-            LivingEntity target = (LivingEntity)entity;
-            Vec3 targetCenter = target.position().add(0, target.getBbHeight() * 0.5, 0);
-            double t = segmentLengthSq < 1.0E-8 ? 0.0
-                : targetCenter.subtract(start).dot(segment) / segmentLengthSq;
-            if (t < 0.0 || t > 1.0 || t >= nearestT) continue;
-
-            Vec3 closest = start.add(segment.scale(t));
-            double collisionRadius = beamRadius + Math.max(0.35, target.getBbWidth() * 0.5);
-            if (targetCenter.distanceToSqr(closest) <= collisionRadius * collisionRadius) {
-                nearestT = t;
-                nearestPoint = closest;
+                candidate -> candidate instanceof LivingEntity living
+                    && living.isAlive() && !living.isSpectator())) {
+            LivingEntity target = (LivingEntity) entity;
+            AABB hitBox = target.getBoundingBox().inflate(beamRadius);
+            double distance = AttackGeometry.rayBoxDistance(start, direction, maxDistance, hitBox);
+            if (distance >= 0.0 && distance < firstDistance) {
+                firstDistance = distance;
+                firstTarget = target;
             }
         }
-        return nearestPoint != null ? nearestPoint : end;
+
+        if (firstTarget != null) {
+            return new AttackImpact(start.add(direction.scale(firstDistance)), firstTarget, false);
+        }
+        return new AttackImpact(segmentEnd, null, hitBlock);
     }
 
+    /**
+     * Applies spherical blast damage against entity bounding boxes rather than
+     * their feet or center points. The directly intersected target is included
+     * explicitly so a narrow ray hit cannot be lost by a broad-phase query.
+     */
     private static int applyImpact(ServerLevel level, ServerPlayer owner, Vec3 center,
-                                   double radius, float damage, double knockback) {
-        AABB area = AABB.ofSize(center, radius * 2, radius * 2, radius * 2);
+                                   LivingEntity directTarget, double radius,
+                                   float damage, double knockback) {
+        AABB area = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
         DamageSource source = level.damageSources().playerAttack(owner);
-        int damaged = 0;
-        for (Entity entity : level.getEntities(owner, area,
-                candidate -> candidate instanceof LivingEntity living && living.isAlive())) {
-            LivingEntity target = (LivingEntity)entity;
-            Vec3 away = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(center);
-            double distance = away.length();
-            if (distance > radius) continue;
+        Set<LivingEntity> candidates = new LinkedHashSet<>();
 
-            // Count only confirmed server-side damage applications.
+        if (directTarget != null && directTarget.isAlive()) {
+            candidates.add(directTarget);
+        }
+        for (Entity entity : level.getEntities(owner, area,
+                candidate -> candidate instanceof LivingEntity living
+                    && living.isAlive() && !living.isSpectator())) {
+            candidates.add((LivingEntity) entity);
+        }
+
+        int damaged = 0;
+        double radiusSquared = radius * radius;
+        for (LivingEntity target : candidates) {
+            if (!target.isAlive() || target == owner) continue;
+            if (AttackGeometry.pointBoxDistanceSqr(center, target.getBoundingBox()) > radiusSquared) {
+                continue;
+            }
+
             if (target.hurtServer(level, source, damage)) {
                 damaged++;
-                Vec3 push = distance < 0.001 ? new Vec3(0, 1, 0) : away.normalize();
+                Vec3 targetCenter = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+                Vec3 away = targetCenter.subtract(center);
+                Vec3 push = away.lengthSqr() < 1.0E-8
+                    ? new Vec3(0.0, 1.0, 0.0)
+                    : away.normalize();
                 target.setDeltaMovement(target.getDeltaMovement().add(push.scale(knockback)));
+                target.hasImpulse = true;
             }
         }
         return damaged;
+    }
+
+    private static void sendAttackResult(ServerPlayer player, String weapon,
+                                         int damaged, AttackImpact hit) {
+        if (damaged > 0) {
+            player.sendSystemMessage(Component.literal(
+                weapon + ": dano confirmado em " + damaged + " alvo(s)."));
+        } else if (hit.directTarget() != null) {
+            player.sendSystemMessage(Component.literal(
+                weapon + ": alvo encontrado, mas recusou o dano (invulnerabilidade, proteção ou imunidade)."));
+        } else if (hit.hitBlock()) {
+            player.sendSystemMessage(Component.literal(
+                weapon + ": atingiu um bloco; nenhum alvo estava na área de impacto."));
+        } else {
+            player.sendSystemMessage(Component.literal(
+                weapon + ": nenhum alvo encontrado na linha de tiro."));
+        }
     }
 
     private static void destroyTerrain(ServerLevel level, ServerPlayer player, Vec3 center, int radius) {
