@@ -38,7 +38,7 @@ final class MechaState {
  final String tag;
  double x,y,z;
  float yaw;
- long lastFire=-1000,lastMissile=-1000,lastStorm=-1000;
+ long stormChargeStartedAt=-1L;
  MechaState(ServerLevel level, Vec3 origin, float yaw, String tag, List<Entity> pieces) {
   this.level=level; this.x=origin.x; this.y=origin.y; this.z=origin.z;
   this.yaw=yaw; this.tag=tag; this.pieces=List.copyOf(pieces);
