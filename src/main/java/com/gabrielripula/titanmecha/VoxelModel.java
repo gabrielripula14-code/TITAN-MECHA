@@ -1,8 +1,12 @@
 package com.gabrielripula.titanmecha;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Humanoid 100-block mech assembled from full-size vanilla block displays.
@@ -33,9 +37,10 @@ final class VoxelModel {
         model.buildTorso();
         model.buildArms();
         model.buildHeadAndEquipment();
+        model.connectAllParts();
         List<Voxel> result = List.copyOf(model.cells.values());
-        if (result.size() > 1800) {
-            throw new IllegalStateException("Voxel model exceeds its 1800-display budget: " + result.size());
+        if (result.size() > 2600) {
+            throw new IllegalStateException("Connected voxel model exceeds its 2600-display budget: " + result.size());
         }
         return result;
     }
@@ -247,20 +252,116 @@ final class VoxelModel {
         cells.put(new Cell(x, y, z), new Voxel(x, y, z, block));
     }
 
-    /** Interpolates all axes without extending diagonal details past their endpoints. */
+    /**
+     * Draws a face-connected Manhattan line. Diagonal interpolation can leave
+     * cubes touching only at corners, which looks disconnected in-game.
+     */
     private void line(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
-        int steps = Math.max(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)), Math.abs(z2 - z1));
-        if (steps == 0) {
-            block(x1, y1, z1, block);
-            return;
-        }
-        for (int i = 0; i <= steps; i++) {
-            double t = i / (double) steps;
-            int x = (int) Math.round(x1 + (x2 - x1) * t);
-            int y = (int) Math.round(y1 + (y2 - y1) * t);
-            int z = (int) Math.round(z1 + (z2 - z1) * t);
+        int x = x1;
+        int y = y1;
+        int z = z1;
+        block(x, y, z, block);
+        while (x != x2) {
+            x += Integer.compare(x2, x);
             block(x, y, z, block);
         }
+        while (y != y2) {
+            y += Integer.compare(y2, y);
+            block(x, y, z, block);
+        }
+        while (z != z2) {
+            z += Integer.compare(z2, z);
+            block(x, y, z, block);
+        }
+    }
+
+    /**
+     * Finds every 6-neighbour-connected group and adds compact mechanical
+     * struts between groups. This prevents detached plates, lights and limbs.
+     */
+    private void connectAllParts() {
+        Set<Cell> remaining = new HashSet<>(cells.keySet());
+        List<Set<Cell>> groups = new ArrayList<>();
+
+        while (!remaining.isEmpty()) {
+            Cell seed = remaining.iterator().next();
+            Set<Cell> group = new HashSet<>();
+            ArrayDeque<Cell> queue = new ArrayDeque<>();
+            queue.add(seed);
+            remaining.remove(seed);
+
+            while (!queue.isEmpty()) {
+                Cell current = queue.removeFirst();
+                group.add(current);
+                Cell[] neighbours = {
+                    new Cell(current.x() + 1, current.y(), current.z()),
+                    new Cell(current.x() - 1, current.y(), current.z()),
+                    new Cell(current.x(), current.y() + 1, current.z()),
+                    new Cell(current.x(), current.y() - 1, current.z()),
+                    new Cell(current.x(), current.y(), current.z() + 1),
+                    new Cell(current.x(), current.y(), current.z() - 1)
+                };
+                for (Cell next : neighbours) {
+                    if (remaining.remove(next)) queue.addLast(next);
+                }
+            }
+            groups.add(group);
+        }
+
+        if (groups.size() <= 1) return;
+        groups.sort((a, b) -> Integer.compare(b.size(), a.size()));
+
+        Set<Cell> assembly = new HashSet<>(groups.get(0));
+        for (int i = 1; i < groups.size(); i++) {
+            Set<Cell> detached = groups.get(i);
+            Cell bestMain = null;
+            Cell bestDetached = null;
+            int bestDistance = Integer.MAX_VALUE;
+
+            for (Cell a : assembly) {
+                for (Cell b : detached) {
+                    int distance = Math.abs(a.x() - b.x())
+                        + Math.abs(a.y() - b.y())
+                        + Math.abs(a.z() - b.z());
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        bestMain = a;
+                        bestDetached = b;
+                    }
+                }
+            }
+
+            if (bestMain != null && bestDetached != null) {
+                addMechanicalStrut(bestMain, bestDetached, assembly);
+            }
+            assembly.addAll(detached);
+        }
+    }
+
+    private void addMechanicalStrut(Cell start, Cell end, Set<Cell> assembly) {
+        int x = start.x();
+        int y = start.y();
+        int z = start.z();
+
+        // Vertical first, then lateral axes: struts tend to follow the mech frame.
+        while (y != end.y()) {
+            y += Integer.compare(end.y(), y);
+            addStrutCell(x, y, z, assembly);
+        }
+        while (x != end.x()) {
+            x += Integer.compare(end.x(), x);
+            addStrutCell(x, y, z, assembly);
+        }
+        while (z != end.z()) {
+            z += Integer.compare(end.z(), z);
+            addStrutCell(x, y, z, assembly);
+        }
+    }
+
+    private void addStrutCell(int x, int y, int z, Set<Cell> assembly) {
+        Cell cell = new Cell(x, y, z);
+        cells.putIfAbsent(cell, new Voxel(x, y, z, JOINT));
+        assembly.add(cell);
     }
 
     private void plateZ(int x1, int x2, int y1, int y2, int z, String block) {
